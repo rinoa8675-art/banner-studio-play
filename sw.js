@@ -1,5 +1,5 @@
 /* 홈 화면 아이콘으로 열 때 빠르게 뜨도록: 글꼴과 사진은 한 번만 받고(그림을 바꾸면 V를 올린다), 나머지는 새것 우선·끊기면 보관본 */
-const V = 'hb-7', ROOT = new URL(self.registration.scope).pathname;
+const V = 'hb-8', ROOT = new URL(self.registration.scope).pathname;
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => /^hb-\d+$/.test(x) && x !== V).map(x => caches.delete(x)))).then(() => clients.claim())));
 self.addEventListener('fetch', e => {

@@ -68,6 +68,26 @@ HB.ORGS = [
   O('home', '가족·개인', 'lux cute trad', 'birthday-cake bouquet', [
     ['칠순을 축하드립니다', '사랑하고 존경합니다', '가족 일동', 'family', 'birthday-cake'], ['첫돌을 축하해요', '건강하고 씩씩하게 자라렴', '', 'family', 'teddy-bear'], ['결혼을 축하합니다', '두 사람의 앞날에 행복이 가득하길', '', 'family', 'two-hearts'], ['전역을 환영합니다', '수고했어, 이제 꽃길만 걷자', '', 'welcome', 'bouquet'], ['새해 복 많이 받으세요', '늘 건강하고 행복하시길 바랍니다', '', 'greet', 'kite']])
 ];
+/* 더 많이 찾는 문구 */
+const PLUS = {
+  dong: [['마을 대청소의 날', '다 함께 깨끗한 우리 동네', '{토} 오전 9시  주민센터 앞', 'event', 'recycling-symbol'], ['헌혈로 생명을 나눠요', '잠깐의 용기가 큰 힘이 됩니다', '{토} 오전 10시~오후 4시', 'public', 'two-hearts'], ['노인일자리 참여자 모집', '건강하게 일하고 활기차게', '접수 {+14}까지', 'recruit', 'handshake'], ['야간 민원실 운영', '퇴근 후에도 편하게 오세요', '매주 화요일 저녁 8시까지', 'notice', 'calendar']],
+  city: [['근하신년', '시민 여러분, 새해 복 많이 받으세요', '', 'greet', 'sun'], ['불법 주정차 집중 단속', '잠깐이라도 과태료가 부과됩니다', '{+30}까지', 'public', 'warning'], ['신년음악회', '시민 누구나 무료 관람', '{토} 오후 7시  문화회관', 'event', 'musical-notes'], ['시민 아이디어 공모전', '우리 도시를 바꾸는 한마디', '접수 {+30}까지', 'recruit', 'megaphone'], ['전기차 충전구역 주차 금지', '일반 차량은 과태료가 부과됩니다', '', 'public', 'warning']],
+  hosp: [['임플란트·교정 상담', '처음부터 끝까지 한 원장님이', '예약 문의', 'notice', 'tooth'], ['도수치료 시작', '허리·목·어깨 1:1 치료', '예약제', 'open', 'hospital'], ['소아청소년과 개원', '아이 눈높이로 진료합니다', '{토} 진료 시작', 'open', 'hospital'], ['명절 연휴 진료 안내', '진료 시간은 전화로 확인해 주세요', '명절 당일 휴진', 'notice', 'calendar']],
+  acad: [['영어 말하기반 개강', '매일 말하는 소수정예 수업', '{+14} 개강', 'recruit', 'books'], ['코딩 원생 모집', '게임 만들며 배우는 첫 코딩', '초등 3학년부터', 'recruit', 'pencil'], ['내신 100점 12명', '숫자로 증명합니다', '신규반 상담 중', 'congrats', 'pencil'], ['바둑 신규반 모집', '생각하는 힘이 자랍니다', '초등부 오후반', 'recruit', 'books']],
+  school: [['신입생 예비소집', '입학 준비물을 안내해 드립니다', '{토} 오전 10시  강당', 'notice', 'backpack'], ['돌봄교실 운영', '안전하고 따뜻한 방과 후', '평일 오후 1시~7시', 'notice', 'school'], ['전국대회 금상 수상', '자랑스러운 우리 학교', '', 'congrats', 'trophy']],
+  food: [['족발·보쌈 3,000원 할인', '매장에서 바로 삶습니다', '포장 주문 시', 'sale', 'pot-of-food'], ['생맥주 1+1', '저녁 6시부터 8시까지', '매일', 'sale', 'clinking-beer-mugs'], ['국밥 한 그릇 8,000원', '오래 우려낸 진한 국물', '새벽 6시부터', 'food', 'steaming-bowl'], ['돌잔치·상견례 룸 완비', '조용한 개별 룸을 예약하세요', '최대 30석  주차 가능', 'food', 'two-hearts'], ['연중무휴 24시간', '언제 오셔도 따뜻하게', '', 'notice', 'alarm-clock']],
+  cafe: [['케이크 예약 받습니다', '원하는 날짜에 찾아가세요', '{+10}까지 예약', 'food', 'birthday-cake'], ['소금빵 나오는 시간', '하루 세 번 갓 구워 냅니다', '오전 8시, 낮 12시, 오후 4시', 'food', 'croissant'], ['단체 주문 환영', '행사 간식과 답례품 상담', '', 'food', 'hot-beverage']],
+  shop: [['설 선물세트 할인', '미리 예약하면 더 쌉니다', '{+14}까지', 'sale', 'shopping-bags'], ['신상 입고', '이번 주에 새로 들어왔습니다', '', 'sale', 'shopping-bags'], ['무인 아이스크림 24시', '언제든 편하게 들르세요', '', 'open', 'soft-ice-cream'], ['폐업 정리 70% 할인', '그동안 고마웠습니다', '{+20}까지', 'sale', 'label']],
+  estate: [['신축 빌라 분양', '지하철역 걸어서 5분', '현장 사무실 운영', 'rent', 'house'], ['원룸 전·월세', '풀옵션 즉시 입주', '', 'rent', 'key'], ['공장·창고 임대', '5톤 차량 진입 가능', '300평  층고 8m', 'rent', 'department-store']],
+  beauty: [['속눈썹펌 29,000원', '자연스럽게 또렷하게', '예약제', 'sale', 'lipstick'], ['웨딩 메이크업 상담', '가장 빛나는 하루를 위해', '예약 문의', 'open', 'lipstick'], ['두피 클리닉 50% 할인', '첫 방문 고객이라면', '{+14}까지', 'sale', 'scissors']],
+  gym: [['필라테스 그룹 수업', '6명 정원 소수 수업', '평일 오전·저녁', 'recruit', 'running-shoe'], ['골프 레슨 모집', '스크린 타석 완비', '1:1 자세 교정', 'recruit', 'running-shoe'], ['새해 운동 시작', '지금 등록하면 1개월 더', '{+14}까지', 'sale', 'running-shoe']],
+  church: [['부활절 감사예배', '기쁨의 아침을 함께 나눕니다', '주일 오전 11시', 'event', 'church'], ['어르신 무료 점심', '따뜻한 밥 한 끼 나눕니다', '매주 수요일 낮 12시', 'event', 'two-hearts'], ['김장 나눔 봉사자 모집', '이웃과 함께하는 겨울 준비', '{토} 오전 9시', 'recruit', 'two-hearts']],
+  club: [['신년 하례회', '새해 인사를 나눕니다', '{토} 오전 11시', 'event', 'handshake'], ['제30회 정기연주회', '한 해를 준비한 무대에 초대합니다', '{토} 오후 7시  문화회관', 'event', 'musical-notes'], ['회장 취임을 축하합니다', '새로운 도약을 응원합니다', '회원 일동', 'congrats', 'bouquet']],
+  corp: [['무재해 1,000일 달성', '모두가 지킨 안전', '', 'congrats', 'trophy'], ['신입사원 채용', '함께 성장할 동료를 찾습니다', '접수 {+14}까지', 'job', 'handshake'], ['사옥 이전 안내', '더 나은 공간에서 뵙겠습니다', '{+14}부터', 'notice', 'office-building']],
+  apt: [['층간소음 배려해 주세요', '밤 9시부터 아침 7시까지', '', 'public', 'house'], ['외벽 도색 공사 안내', '창문을 닫고 차량을 옮겨 주세요', '{+7}부터', 'notice', 'construction'], ['단수 안내', '물탱크 청소로 물이 나오지 않습니다', '{+5} 오전 10시~오후 3시', 'notice', 'calendar'], ['입주민 플리마켓', '안 쓰는 물건, 새 주인 찾기', '{토} 오전 11시  중앙광장', 'event', 'shopping-bags']],
+  home: [['환갑을 축하드립니다', '늘 건강하고 행복하세요', '가족 일동', 'family', 'bouquet'], ['전역을 축하합니다', '그동안 고생 많았습니다', '', 'family', 'trophy'], ['승진을 축하합니다', '당신이 자랑스럽습니다', '가족 일동', 'family', 'trophy'], ['수능 대박', '아는 문제만 나오길', '온 가족이 응원해', 'family', 'four-leaf-clover']]
+};
+for (const o of HB.ORGS) o.list.push(...(PLUS[o.id] || []));
 const day = (add, sat) => { const d = new Date(); d.setDate(d.getDate() + add); while (sat && d.getDay() !== 6) d.setDate(d.getDate() + 1); return `${d.getMonth() + 1}월 ${d.getDate()}일(${'일월화수목금토'[d.getDay()]})`; };
 HB.orgOf = id => HB.ORGS.find(o => o.id === id) || HB.ORGS[0];
 HB.orgText = (id, i = 0) => { const o = HB.orgOf(id), t = o.list[i] || o.list[0], pub = ['dong', 'city'].includes(id); return { c: { main: t[0], sub: t[1], info: t[2].replace(/\{토\}/g, day(7, 1)).replace(/\{\+(\d+)\}/g, (_, n) => day(+n)), phone: ['congrats', 'greet', 'family', 'welcome', 'public'].includes(t[3]) ? '' : HB.TEL, name: pub ? (id === 'dong' ? '행정복지센터' : '시청') : '' }, purpose: t[3], clip: t[4] }; };
