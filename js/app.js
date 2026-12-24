@@ -116,7 +116,7 @@ const pickDraw = first => {
 };
 const keepP = n => { n.id = P.id; n.wish = P.wish; n.notes = P.notes; return n; };
 /* 사진 배치인데 고른 사진이 없으면 문구에 맞는 사진을 넣고, 어두운 색·밝은 색 전용 배치는 색도 맞춘다 */
-const fitRec = r => { const l = HB.LAYS[r.lay]; if (l && l.pic && !r.photo && !(r.pics || []).length) r.pics = [...HB.pickPics(Object.values(r.c).join(' '), S.org, HB.rng(2)), 'p:city', 'p:leaves'].slice(0, 3); return r; };
+const fitRec = r => { const l = HB.LAYS[r.lay]; if (l && l.pic && !r.photo && !(r.pics || []).length) r.pics = [...HB.pickPics(Object.values(r.c).join(' '), S.org, HB.rng(2)), 'p:skyblue', 'p:leaves'].slice(0, 3); return r; };
 const rebuild = (ch, text) => { const r = fitRec({ ...P.rec, ...ch }), l = HB.LAYS[r.lay]; if (l && l.auto && !r.photo) { if (ch.pal && !/^a_/.test(ch.pal)) r.lay = HB.fixLay(r); else r.pal = 'a_' + r.pics[0].slice(2); } if (!text) { PH.push(P); said = []; } P = keepP(HB.build(r)); pickTop(); if (!text) { pickOpt(); wishOut(); } };
 const wishGo = async t => { t = t.trim(); if (!t) return HB.toast('바라는 점을 적어 주세요'); await HB.loadFonts(HB.FONTS.map(f => f.id)).catch(() => 0); const w = HB.wish(P, t); if (w.done.length) { PH.push(P); P = keepP(w.D); } said = w.done; if (w.rest.length) P.wish = [...new Set([...(P.wish || []), ...w.rest])].slice(0, 20); pv = 'flat'; pickTop(); pickOpt(); wishOut(); HB.toast(w.done.length ? '시안에 반영했습니다' + (w.rest.length ? '. 나머지는 가게에 전합니다' : '') : '가게에 전할 말로 담았습니다'); };
 const step = d => { pi = (pi + d + list.length) % list.length; const t = pv, y = dlg.scrollTop; P = clone(list[pi]); delete P.tag; PH = []; said = []; pv = t; pickTop(); pickOpt(); wishOut(); dlg.scrollTop = y; };
