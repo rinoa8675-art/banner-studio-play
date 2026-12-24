@@ -432,7 +432,7 @@ const build = r => { // 추천 레시피 → 디자인
   const out = HB.gloss({ v: 1, id: newId(), name: (r.c.main || '새 디자인').replace(/\s+/g, ' ').slice(0, 30), pid: r.pid, w: r.w, h: r.h, fin: r.fin, bg: C.bg, o, rec: r }, C, X); if (mc) out.o.forEach(z => { if (z.t === 't' && z.role === 'main' && r.lay !== 'tiles') { z.c = mc; delete z.g; } }); return out;
 };
 const plan = (q, seed, n = 12, taste = {}) => {
-  const pu = purposeOf(q.purpose), R = rng(seed), a = q.w / q.h, txt = [q.c.main, q.c.sub, q.c.info, q.org ? '' : pu.name].join(' '), org = q.org || pu.org || '';
+  const pu = purposeOf(q.purpose), R = rng(seed), a = q.w / q.h, txt = q.c.main + '¦' + [q.c.sub, q.c.info, q.org ? '' : pu.name].join(' '), org = q.org || pu.org || '';
   const own0 = HB.pickPics(txt, org, R).slice(0, 7), arts = HB.artCands ? HB.artCands(q, seed, R, taste) : [], pics = (own0.length > 1 && arts.length ? own0 : [...own0, ...HB.altPics(org, txt).filter(k => !own0.includes(k))]).slice(0, Math.max(6, own0.length)), props = HB.pickProps(txt, org, R).slice(0, 6), propOk = !arts.length || HB.propHit(txt), own = (q.org ? HB.orgOf(q.org).moods : pu.moods).split(' '), gov = own.includes('gov'), moods = q.mood ? [q.mood] : gov ? ['photo', 'clean', 'gov', ...own.filter(m => m !== 'gov' && m !== 'clean')] : ['photo', ...own.filter(m => m !== 'cute' || /cafe|home|school/.test(org))], Q = { ...q, pics }, cands = [];
   const PM = { photo: ['lux', 'clean', 'strong', 'grad'] };
   cands.push(...arts);
