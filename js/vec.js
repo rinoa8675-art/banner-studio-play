@@ -80,10 +80,13 @@ const tint = (X, from) => X.o.slice(from).forEach(o => { if (o.t === 't' && o.ro
 const lines2 = (X, t, f, b, max, a = {}) => { let best = null; for (const z of X.breaks(t, max)) { const ls = z.split('\n'), lh = 1.16, n = ls.length, w = Math.max(...ls.map(l => HB.text(l, f, a.ls || 0).w)), s = Math.min(b.h / (1 + (n - 1) * lh), b.w / (w * .9), a.max || 1e9), sx = Math.min(1, b.w / (w * s)), len = ls.map(l => [...l].length), sc = s * Math.pow(.95, n - 1) * (Math.min(...len) < 2 ? .7 : 1) * (t.includes(' ') && z.replace(/\n/g, ' ') !== t ? .5 : 1) * (1 - .1 * (Math.max(...len) - Math.min(...len)) / Math.max(...len)); if (!best || sc > best.sc) best = { ls, s, sx, sc, lh, h: s * (1 + (n - 1) * lh) }; } return best; };
 const put = (X, t, f, x, y, s, a = {}) => { const ls = a.ls || 0, w = HB.text(t, f, ls).w * s * (a.sx || 1), q = { t: 't', text: t, f, s, x: a.al === 'c' ? x - w / 2 : a.al === 'r' ? x - w : x, y, w, h: s, al: a.al || 'l', c: a.c || X.C.ink, role: a.role || 'info' }; if (a.sx && a.sx !== 1) q.sx = +a.sx.toFixed(3); if (ls) q.ls = ls; X.o.push(q); return q; };
 /* 한 줄을 낱말별로 놓고 강조 낱말만 색을 바꾼다 */
-const words = (X, t, f, x, y, s, a = {}) => { const w = t.split(' '), ls = a.ls || 0, k = s * (a.sx || 1), sp = (HB.text('가 가', f, ls).w - HB.text('가', f, ls).w * 2) * .9, ww = w.map(z => HB.text(z, f, ls).w), tot = (ww.reduce((p, c) => p + c, 0) + sp * (w.length - 1)) * k; let q = a.al === 'c' ? x - tot / 2 : x; w.forEach((z, i) => { put(X, z, f, q, y, s, { ...a, al: 'l', c: i === a.e ? X.C.hi : X.C.ink, role: 'main' }); q += (ww[i] + sp) * k; }); return tot; };
+const words = (X, t, f, x, y, s, a = {}) => { const w = t.split(' '), ls = a.ls || 0, k = s * (a.sx || 1), sp = (HB.text('가 가', f, ls).w - HB.text('가', f, ls).w * 2) * (f === 'blackhan' ? .62 : f === 'gothick' ? .82 : .9), ww = w.map(z => HB.text(z, f, ls).w), tot = (ww.reduce((p, c) => p + c, 0) + sp * (w.length - 1)) * k; let q = a.al === 'c' ? x - tot / 2 : x; w.forEach((z, i) => { put(X, z, f, q, y, s, { ...a, al: 'l', c: i === a.e ? X.C.hi : X.C.ink, role: 'main' }); q += (ww[i] + sp) * k; }); return tot; };
 const LS = { modern: -.02, gothick: -.015, hahm: -.02, bagel: -.01 };
 const KEY = /^(\S{1,5}?)([을를])\s(\S.{1,8})$/;
+HB.words = words;
+/* 씨앗값으로 짜임을 바꾼다: 기본, 꼬리표, 제목 아래 글, 제목 옆 두 줄 */
 const lockup = (X, b, al = 'l', a = {}) => {
+  const vr = X.seed % 7; if (vr > (X.W / X.H > 7 ? 0 : [...X.main.replace(/\s/g, '')].length < 6 ? 2 : 4) && al === 'l' && HB.lockSide && HB.lockSide(X, b, a)) return;
   const C = X.C, f = X.F, ls = LS[f] || 0, ft = has(X) && !a.nofoot, H = X.H, cx = b.x + b.w / 2, X0 = al === 'c' ? cx : b.x, n0 = X.o.length, wide = b.w / b.h > 2.2, fh = ft ? Math.min(b.h * .15, H * .12) : 0, fg = ft ? b.h * .09 : 0, h0 = b.h - fh - fg, km = wide && !a.plain && KEY.exec(X.main);
   /* 칠순·을 축하드립니다처럼 앞말을 크게 세우는 짜임 */
   if (km && [...km[1]].length <= 4 && X.seed % 5 < 2) {
@@ -92,13 +95,18 @@ const lockup = (X, b, al = 'l', a = {}) => {
   }
   const max = X.W / X.H < 1.7 ? 3 : X.W / X.H < 3.4 ? 2 : 1, subK = X.sub ? (ft ? .25 : .29) : 0; let m = lines2(X, X.main, f, { w: b.w, h: h0 * (X.sub ? .76 : .96) }, max, { ls }); if (max === 1 && m.s < H * .3 && X.main.includes(' ')) { const z = lines2(X, X.main, f, { w: b.w, h: h0 * (X.sub ? .8 : .96) }, 2, { ls }); if (z.s > m.s * 1.12) m = z; }
   let s2 = 0, gp = 0; if (X.sub) { const sw = HB.text(X.sub, X.G).w; s2 = Math.min(Math.max(m.s * subK, H * .088), h0 * .19, b.w * .94 / sw); gp = Math.max(s2 * .5, m.s * .12); }
-  let tot = m.h + s2 + gp; if (tot > h0) { const k = h0 / tot; m.s *= k; m.h *= k; s2 *= k; gp *= k; tot = h0; }
-  let y = b.y + (h0 - tot) / 2; const under = a.under && X.sub, drawSub = () => { if (!X.sub) return; put(X, X.sub, X.G, X0, y, s2, { al: al === 'c' ? 'c' : 'l', c: C.sb, role: 'sub' }); y += s2 + gp; };
+  /* 꼬리표: 작은 글자를 강조색 띠에 담는다 */
+  const tag = X.sub && (vr === 3 || vr === 6) && [...X.sub].length <= 18 && s2 * (HB.text(X.sub, X.G).w + 1.3) < b.w && contrast(C.ac, C.bg) > 1.7, tp = tag ? s2 * .42 : 0;
+  let tot = m.h + s2 + gp + 2 * tp, tk = 1; if (tot > h0) { const k = tk = h0 / tot; m.s *= k; m.h *= k; s2 *= k; gp *= k; tot = h0; }
+  let y = b.y + (h0 - tot) / 2; const under = (a.under || vr === 4 && !tag && wide) && X.sub, drawSub = () => { if (!X.sub) return; if (tag) { const p = tp * tk, q = HB.text(X.sub, X.G).w * s2, x = al === 'c' ? cx - q / 2 : b.x + s2 * .6; X.rect(x - s2 * .6, y, q + s2 * 1.2, s2 + 2 * p, C.ac, (s2 + 2 * p) * (X.seed % 2 ? .5 : .18)); put(X, X.sub, X.G, x, y + p, s2, { c: C.ai, role: 'sub' }); y += s2 + 2 * p + gp; return; } put(X, X.sub, X.G, X0, y, s2, { al: al === 'c' ? 'c' : 'l', c: C.sb, role: 'sub' }); y += s2 + gp; };
   if (!under) drawSub(); const e = keyWord(X.main);
   if (m.ls.length === 1) words(X, m.ls[0], f, X0, y, m.s, { ls, sx: m.sx, al, e: X.main.includes(' ') ? e : -1 }); else { const all = X.main.split(' '), kw = all[e]; m.ls.forEach((l, i) => { const w = l.split(' '), hit = w.indexOf(kw); words(X, l, f, X0, y + i * m.s * m.lh, m.s, { ls, sx: m.sx, al, e: hit >= 0 ? hit : -1 }); }); }
   y += m.h + gp; if (under) drawSub(); tint(X, n0); if (ft) foot(X, { x: b.x, y: b.y + b.h - fh, w: b.w, h: fh }, al);
 };
 HB.lockup = lockup;
+/* 세로형 제목만: 줄을 나누고 중요한 낱말에 색을 준다 */
+HB.vtitle = (X, b, al = 'c') => { const f = X.F, ls = LS[f] || 0, m = lines2(X, X.main, f, b, 4, { ls }), all = X.main.split(' '), kw = all[keyWord(X.main)], n0 = X.o.length, y = b.y + (b.h - m.h) / 2; m.ls.forEach((l, i) => { const w = l.split(' '), q = all.length > 1 ? w.indexOf(kw) : -1; words(X, l, f, al === 'c' ? b.x + b.w / 2 : b.x, y + i * m.s * m.lh, m.s, { ls, sx: m.sx, al, e: q }); }); tint(X, n0); };
+HB.column = (...a) => column(...a);
 /* 세로형 글 묶음: 제목은 줄마다, 아래에 작은 글자와 정보 */
 const column = (X, y0, y1, al = 'c', max = 4) => {
   const { W, H, C } = X, f = X.F, ls = LS[f] || 0, mx = W * .085, w = W - 2 * mx, cx = al === 'c' ? W / 2 : mx, ft = has(X), po = W / H > .8, fh = !ft ? 0 : po ? H * .07 : Math.min((y1 - y0) * .3, H * .16), h = y1 - y0 - fh - (ft ? H * .03 : 0), sb = X.sub ? lines2(X, X.sub, X.G, { w, h: H * .075 }, 2, { max: W * .078 }) : null, m = lines2(X, X.main, f, { w, h: h - (sb ? sb.h + H * .03 : 0) }, max, { ls }), n0 = X.o.length, gp = sb ? Math.max(H * .022, m.s * .2) : 0, k = Math.min(1, h / (m.h + gp + (sb ? sb.h : 0))), tot = (m.h + gp + (sb ? sb.h : 0)) * k; if (k < 1) { m.s *= k; m.h *= k; if (sb) { sb.s *= k; sb.h *= k; } } let y = y0 + Math.max(0, (h - tot) * .42); const all = X.main.split(' '), kw = all[keyWord(X.main)];
