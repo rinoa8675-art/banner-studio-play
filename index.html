@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>대구광고공사(대구AD) 현수막·배너 시안</title>
+<meta name="claude:search" content="동사무소·시청·병원·학원·가게 등 구분별 현수막 견본을 보여 주고, 문구를 적으면 시안을 자동으로 추천합니다. 게시판에 글 쓰듯 직접 배치하고 요청을 덧붙여 광고사에 보내는 웹사이트 초안입니다. 별명과 비밀번호만으로 가입해 디자인과 요청 이력을 관리하고, 광고사 작업실에서는 일러스트레이터용 CMYK 출력 파일을 내려받습니다. 게시대·가게 앞·행사장 같은 배경에 시안이 걸린 거리 그림이 첫 화면을 채웁니다. banner design maker, web-to-print.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10203f">
+<meta name="description" content="부산 남구 대연동 대구광고공사(대구AD). 문구만 적으면 현수막·X배너 시안이 바로 나옵니다. 고르고 고쳐서 그대로 제작을 맡기세요. 051-627-5858">
+<meta property="og:title" content="대구광고공사(대구AD) 현수막·배너 시안">
+<meta property="og:description" content="문구만 적으면 현수막 시안이 바로 나옵니다. 051-627-5858">
+<meta property="og:type" content="website">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="대구광고공사">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#make" aria-label="처음으로"><svg viewBox="0 0 44 32" width="40" height="29" aria-hidden="true"><path stroke="#f07c1c" stroke-width="2.4" d="M2 3l7 5M42 3l-7 5M2 29l7-5M42 29l-7-5"/><path fill="#db2b15" d="M7 7h30v18H7z"/><path fill="#fff" d="M12 12h20v3H12zM12 17.500h13v3H12z"/></svg><b id="bname">시안게시대</b></a>
+  <a class="call" data-tel href="tel:0516275858" aria-label="전화 걸기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3h3l1.6 4.4-2.1 1.7a13 13 0 005.8 5.8l1.700-2.100L21 14.400v3A3.600 3.600 0 0117.400 21 14.400 14.400 0 013 6.600 3.600 3.600 0 016.600 3z"/></svg><b>051-627-5858</b></a>
+  <nav class="nav" aria-label="메뉴"><a href="#make">시안 만들기</a><a href="#box">내 보관함</a><a href="#qr">휴대폰에 추가</a><a href="#studio" id="navStudio">작업실</a></nav>
+  <div class="auth" id="who"><a class="in" href="#login">로그인</a><a class="up" href="#join">회원가입</a></div>
+</header>
+
+<div id="band" class="band" hidden></div>
+<main>
+<section id="v-make">
+  <nav class="cats" id="fOrg" aria-label="어디에 쓰는 현수막인지 고르기"></nav>
+  <div class="stage" id="stage"><div id="scene" class="scene"></div><h1>문구만 적으면 현수막 시안이 바로 걸립니다</h1><div class="scbar" id="scbar" role="group" aria-label="배경 고르기"></div><a class="stqr" id="stQr" href="#qr" hidden></a></div>
+  <div class="work">
+    <form id="form" class="form sheet" autocomplete="off">
+      <label for="fMain">큰 글자</label><input id="fMain" maxlength="60" enterkeyhint="next">
+      <label for="fSub">작은 글자</label><input id="fSub" maxlength="80" enterkeyhint="done">
+      <details class="more" id="moreText"><summary>날짜, 전화번호, 상호, 사진</summary>
+        <div class="two"><div><label for="fInfo">날짜·장소·안내</label><input id="fInfo" maxlength="80"></div><div><label for="fPhone">전화번호</label><input id="fPhone" maxlength="30" inputmode="tel" placeholder="가게 전화번호"></div></div>
+        <div class="two"><div><label for="fName">상호·기관 이름</label><input id="fName" maxlength="24"></div><div><span class="lab">사진·로고</span><div class="up"><label class="btn sub file" for="fPhoto">사진<input type="file" id="fPhoto" accept="image/*"></label><label class="btn sub file" for="fLogo">로고<input type="file" id="fLogo" accept="image/*"></label></div></div></div>
+        <div id="upList" class="uplist"></div></details>
+      <details class="more" id="moreSize"><summary>종류와 크기<span id="sizeNow"></span></summary><div class="chips scroll" id="fProd"></div><div class="chips scroll" id="fSize"></div>
+        <div class="custom" id="customBox" hidden><label for="fW">가로 cm</label><input id="fW" inputmode="decimal"><label for="fH">세로 cm</label><input id="fH" inputmode="decimal"><button type="button" class="btn sub" data-act="custom">적용</button></div>
+        <p class="hint" id="sizeHint"></p></details>
+      <details class="more" id="moreMood"><summary>분위기와 색</summary><div class="chips scroll" id="fMood"></div><div class="hues" id="fHue"></div></details>
+      <button type="button" class="btn blue wide go" data-act="see">시안 보기</button>
+      <details class="more paste" id="pasteBox"><summary>받은 글을 통째로 붙여넣기</summary><textarea id="fPaste" rows="4" aria-label="받은 글" placeholder="카톡이나 문자로 받은 내용을 그대로 붙여넣으세요.&#10;예) 1월 10일 오픈, 전 메뉴 20% 할인, 바다식당, 전화번호"></textarea><button type="button" class="btn sub" data-act="paste">알아서 나눠 담기</button></details>
+      <div class="alt"><button type="button" class="btn line" data-act="blank">빈 화면에서 직접 배치</button><button type="button" class="btn line" data-act="ask">디자인은 맡기기</button></div>
+    </form>
+    <div class="results" id="results">
+      <div class="exs"><b>많이 쓰는 문구</b><div class="chips scroll" id="fEx"></div></div>
+      <div class="rhead"><h2 id="rTitle">견본</h2><button class="btn blue" data-act="again">다른 시안 보기</button></div>
+      <p class="hint" id="rHint"></p>
+      <div id="grid" class="grid" aria-live="polite"><p class="loading">글꼴을 불러오는 중입니다…</p></div>
+      <button class="btn sub wide" data-act="more">시안 더 보기</button>
+    </div>
+  </div>
+</section>
+<section id="v-auth" hidden><div class="stage" id="stage2"><div class="scene"></div></div><div class="work"><form id="authp" class="form sheet"></form></div></section>
+<section id="v-me" class="page" hidden></section>
+<section id="v-box" class="page" hidden></section>
+<section id="v-req" class="page" hidden></section>
+<section id="v-studio" class="page" hidden></section>
+<section id="v-qr" class="page" hidden></section>
+</main>
+
+<footer class="foot" id="foot"></footer>
+<nav class="tabs" aria-label="아래 메뉴"><a href="#make"><svg viewBox="0 0 24 24"><path d="M3 6h18v9H3zM6 15v4M18 15v4M7 9.500h10M7 12h6"/></svg>시안</a><a href="#box"><svg viewBox="0 0 24 24"><path d="M4 4h16v5H4zM5 9v11h14V9M9.500 13h5"/></svg>보관함</a><a href="#login" id="tabMe"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 3.500-6 8-6s8 2 8 6"/></svg><span>로그인</span></a><a href="#qr"><svg viewBox="0 0 24 24"><path d="M7 3h10v18H7zM10.500 18h3M12 7v6M9.500 10.500L12 13l2.500-2.500"/></svg>바로가기</a><a class="tcall" data-tel href="tel:0516275858"><svg viewBox="0 0 24 24"><path d="M6.6 3h3l1.600 4.400-2.100 1.700a13 13 0 005.800 5.800l1.700-2.100L21 14.400v3A3.600 3.600 0 0117.400 21 14.400 14.400 0 013 6.600 3.600 3.600 0 016.600 3z"/></svg>전화</a></nav>
+
+<div id="editor" class="ed" hidden></div>
+<dialog id="dlg" class="dlg"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/shop.js"></script>
+<script src="js/opentype.min.js"></script>
+<script src="js/qrcode.js"></script>
+<script src="js/clips.js"></script>
+<script src="js/clean.js"></script>
+<script src="js/core.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/photos.js"></script>
+<script src="js/look.js"></script>
+<script src="js/pro.js"></script>
+<script src="js/art.js"></script>
+<script src="js/vec.js"></script>
+<script src="js/orgs.js"></script>
+<script src="js/wish.js"></script>
+<script src="js/pdf.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/store.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
