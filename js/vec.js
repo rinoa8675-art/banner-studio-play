@@ -76,7 +76,7 @@ const artOf = id => Object.hasOwn(T, id) ? T[id] : T.curve;
 /* ---------- 글자 짜임 ----------
    큰 글자를 먼저 재고, 작은 글자는 큰 글자의 비율로 정해 한 덩어리로 묶은 뒤 가운데에 앉힌다 */
 const LIGHT = /^(하세요|하십시오|받으세요|받으십시오|됩니다|합니다|주세요|주십시오|드립니다|입니다|있습니다|열립니다|엽니다|오세요|모십니다|바랍니다|기간입니다|날|해요|돼요)[.!~]*$/, SOFT = /^(많이|모두|꼭|함께|다|잘|더|오신|바로|직접)$/;
-const keyWord = m => { const w = m.split(' '), p = w.findIndex(z => /\d[\d,]*\s?(원|만원|%)|1\+1/.test(z)), i = p >= 0 ? p : w.findIndex(z => /\d/.test(z)); if (i >= 0) return i; const j = w.findIndex(z => /[을를]$/.test(z) && !/^(것|곳|분|때|수|날|길|말)[을를]$/.test(z)); if (j >= 0 && j < w.length - 1) return j; let k = w.length - 1; if (k > 0 && LIGHT.test(w[k])) { k--; if (SOFT.test(w[k])) k = 0; } return k; };
+const keyWord = m => { const w = m.split(' '), p = w.findIndex(z => /\d[\d,]*\s?(원|만원|%)|1\+1/.test(z)), i = p >= 0 ? p : w.findIndex(z => /\d/.test(z)); if (i >= 0) return i; const j = w.findIndex(z => /[을를]$/.test(z) && !/^(것|곳|분|때|수|날|길|말)[을를]$|(^|[^가-힣])?[가마노고]을$/.test(z)); if (j >= 0 && j < w.length - 1) return j; let k = w.length - 1; if (k > 0 && LIGHT.test(w[k])) { k--; if (SOFT.test(w[k])) k = 0; } return k; };
 HB.keyWord = keyWord;
 const tint = (X, from) => X.o.slice(from).forEach(o => { if (o.t === 't' && o.role === 'main' && o.c === X.C.hi) o.g = hg(X.C); });
 const lines2 = (X, t, f, b, max, a = {}) => { let best = null; for (const z of X.breaks(t, max)) { const ls = z.split('\n'), lh = 1.16, n = ls.length, w = Math.max(...ls.map(l => HB.text(l, f, a.ls || 0).w)), s = Math.min(b.h / (1 + (n - 1) * lh), b.w / (w * .9), a.max || 1e9), sx = Math.min(1, b.w / (w * s)), len = ls.map(l => [...l].length), sc = s * Math.pow(.95, n - 1) * (Math.min(...len) < 2 ? .7 : 1) * (t.includes(' ') && z.replace(/·\n/g, '·').replace(/\n/g, ' ') !== t ? .5 : 1) * (1 - .1 * (Math.max(...len) - Math.min(...len)) / Math.max(...len)); if (!best || sc > best.sc) best = { ls, s, sx, sc, lh, h: s * (1 + (n - 1) * lh) }; } return best; };
@@ -84,7 +84,8 @@ const put = (X, t, f, x, y, s, a = {}) => { const ls = a.ls || 0, w = HB.text(t,
 /* 한 줄을 낱말별로 놓고 강조 낱말만 색을 바꾼다 */
 const words = (X, t, f, x, y, s, a = {}) => { const w = t.split(' '), ls = a.ls || 0, k = s * (a.sx || 1), sp = Math.max(.295, (HB.text('가 가', f, ls).w - HB.text('가', f, ls).w * 2) * (f === 'blackhan' ? .64 : f === 'gothick' ? .84 : .92)), ww = w.map(z => HB.text(z, f, ls).w), tot = (ww.reduce((p, c) => p + c, 0) + sp * (w.length - 1)) * k; let q = a.al === 'c' ? x - tot / 2 : x; w.forEach((z, i) => { put(X, z, f, q, y, s, { ...a, al: 'l', c: i === a.e ? X.C.hi : X.C.ink, role: 'main' }); q += (ww[i] + sp) * k; }); return tot; };
 const LS = { modern: -.02, gothick: -.015, hahm: -.02, bagel: -.01 };
-const KEY = /^(\S{1,5}?)([을를])\s(\S.{1,8})$/;
+/* '가을 운동회'의 '을'은 조사가 아니다 */
+const KEY = /^(?!\S*[가마노고]을\s)(\S{1,5}?)([을를])\s((?:축하|환영|응원|기념|기원)\S{0,8})$/;
 HB.words = words;
 /* 씨앗값으로 짜임을 바꾼다: 기본, 꼬리표, 제목 아래 글, 제목 옆 두 줄 */
 const lockup = (X, b, al = 'l', a = {}) => {
