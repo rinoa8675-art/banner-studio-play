@@ -18,14 +18,15 @@ const chips = (el, arr, cur, key) => { el.innerHTML = arr.map(([v, n]) => `<butt
 const center = r => { const a = r.querySelector('[aria-pressed=true]'); if (a && r.scrollWidth > r.clientWidth) r.scrollLeft = a.offsetLeft - r.offsetLeft - r.clientWidth / 2 + a.offsetWidth / 2; };
 const F = { fMain: 'main', fSub: 'sub', fInfo: 'info', fPhone: 'phone', fName: 'name' };
 const form = () => {
-  chips($('#fOrg'), [['', '전체'], ...HB.ORGS.map(o => [o.id, o.name])], S.org, 'org'); chips($('#fEx'), HB.exs(S.org).map(e => [e.org + ':' + e.i, esc(e.t)]), S.ex, 'ex');
+  chips($('#fOrg'), [['', '전체'], ...HB.ORGS.map(o => [o.id, o.name])], S.org, 'org'); $('#orgAll').innerHTML = HB.ORGG.map(([n, l]) => `<div><b>${n}</b>${l.split(' ').map(k => `<button type="button" class="chip" data-org="${k}" aria-pressed="${k === S.org}">${HB.orgOf(k).name}</button>`).join('')}</div>`).join(''); chips($('#fEx'), HB.exs(S.org).map(e => [e.org + ':' + e.i, esc(e.t)]), S.ex, 'ex');
   chips($('#fProd'), HB.PRODUCTS.map(p => [p.id, p.name]), S.pid, 'prod'); const p = HB.PRODUCTS.find(x => x.id === S.pid), cur = `${S.w},${S.h}`, std = p.sizes.some(s => s.join() === cur); chips($('#fSize'), [...p.sizes.map(s => [s.join(), `${s[0] / 10}×${s[1] / 10}`]), ['custom', std ? '직접 입력' : `직접 ${S.w / 10}×${S.h / 10}`]], std ? cur : 'custom', 'size'); $('#customBox').hidden = std && !S.cust; if (document.activeElement.id !== 'fW') { $('#fW').value = S.w / 10; $('#fH').value = S.h / 10; }
   $('#sizeNow').textContent = `${p.name} ${S.w / 10}×${S.h / 10}cm`; $('#sizeHint').textContent = S.pid === 'banner' ? '지정 게시대는 시·군·구마다 크기가 다르니 신청한 크기를 확인해 주세요.' : `실제 크기 가로 ${S.w / 10}cm × 세로 ${S.h / 10}cm`;
   chips($('#fMood'), [['', '알아서 추천'], ...HB.MOODS], S.mood, 'mood'); $('#fHue').innerHTML = `<button type="button" class="hue any" data-hue="" aria-label="색 상관없음" title="상관없음" aria-pressed="${!S.hue}"></button>` + HB.HUES.map(([k, n, c]) => `<button type="button" class="hue" style="--c:${c}" data-hue="${k}" aria-label="${n}" title="${n}" aria-pressed="${S.hue === k}"></button>`).join('');
-  const t = HB.orgText(S.org || 'food', 0).c; $('#fMain').placeholder = '예) ' + t.main; $('#fSub').placeholder = '예) ' + t.sub; $('#fInfo').placeholder = '예) ' + (t.info || '1월 10일 오전 11시'); $('#fName').placeholder = S.org ? HB.orgOf(S.org).name + ' 이름' : '상호나 단체';
+  const t = HB.orgText(S.org || 'food', 0).c; $('#fMain').placeholder = '예) ' + t.main; $('#fSub').placeholder = '예) ' + t.sub; $('#fInfo').placeholder = '예) ' + (t.info || '1월 10일 오전 11시'); $('#fName').placeholder = HB.baseOf(S.org) === 'dong' || S.org === 'city' ? '기관 이름' : '상호나 단체';
   for (const [id, k] of Object.entries(F)) { const e = $('#' + id); if (document.activeElement !== e) e.value = S.c[k] || ''; }
   $('#upList').innerHTML = ['photo', 'logo'].filter(k => S[k]).map(k => `<div class="thumb"><img src="${esc(HB.IMG[S[k].id])}" alt="${k === 'photo' ? '올린 사진' : '올린 로고'}"><button type="button" data-rm="${k}" aria-label="빼기">×</button></div>`).join(''); $$('#v-make .scroll,.cats').forEach(center);
 };
+const catAll = on => { $('#orgAll').hidden = !on; $('#catAll').setAttribute('aria-expanded', on); $('#catAll').textContent = on ? '접기' : '업종 모두 보기'; };
 const taste = () => HB.ls.get('taste', {});
 const like = D => { const t = taste(); if (!D.rec) return; for (const k of [D.rec.pal, D.rec.lay, HB.palOf(D.rec.pal).mood]) t[k] = Math.min((t[k] || 0) + 1, 4); HB.ls.set('taste', t); };
 const mine = () => !!(S.c.main || '').trim(); // 내 문구를 적었으면 추천, 아니면 구분별 견본
@@ -35,8 +36,11 @@ let fresh = 0; const usedPics = () => { const m = {}; for (const D of list || []
 /* 이미 나온 배치·색 짝. 이어 볼 때 같은 시안이 또 나오지 않게 한다 */
 const seenKeys = () => { const m = {}; for (const D of list || []) { const r = D.rec; if (r) { const k = r.lay + (r.art || ''); m[k + r.pal] = (m[k + r.pal] || 0) + 1; if (/^a_/.test(r.pal)) m[k + 'a_'] = (m[k + 'a_'] || 0) + .25; } } return m; };
 const make = pg => { const q = query(), sd = S.seed + 1000 * pg; if (pg || fresh) { q.used = usedPics(); q.seen = seenKeys(); } fresh = 0; if (pg) q.from = list.length; if (!pg && !mine() && !S.org) q.lite = 1; return mine() ? HB.generate(q, sd, wide() ? 30 : 24, taste()) : HB.samples(q, S.org, sd + 31 * pg, S.org ? 30 : HB.ORGS.length); };
-const recommend = more => {
-  let add; try { add = make(more ? ++page : (page = 0)); } catch (e) { console.error(e); return; } list = more ? [...list, ...add] : add;
+let dry = 0; const recommend = more => {
+  let add; try { add = make(more ? ++page : (page = 0)); } catch (e) { console.error(e); return; }
+  /* 이미 나온 것과 똑같은 시안은 빼고, 새것이 거의 안 나오면 이어 보기를 멈춘다 */
+  if (more) { const key = D => { const r = D.rec || {}; return [r.lay, r.art, r.pal, r.f && r.f[0], (r.pics || [])[0], r.c && r.c.main].join(); }, had = new Set(list.map(key)); add = add.filter(D => !had.has(key(D)) && had.add(key(D))); dry = add.length < 3 ? dry + 1 : 0; } else dry = 0;
+  list = more ? [...list, ...add] : add;
   const a = S.w / S.h, g = $('#grid'), sm = !wide(), my = mine(); g.style.setProperty('--cw', a > 2.2 ? '340px' : a > .8 ? (sm ? '150px' : '250px') : a > .3 ? (sm ? '104px' : '160px') : (sm ? '66px' : '92px')); g.classList.toggle('thin', a <= .8);
   const card = (D, i) => `<div class="card"><button class="art" data-card="${i}" aria-label="${esc(D.tag || '')} ${esc(D.name)} ${HB.styleName(D.rec)} 시안 크게 보기">${HB.svg(D)}</button><div class="cap"><b>${D.tag && !S.org ? esc(D.tag) : HB.styleName(D.rec)}</b>${a > .8 ? `<span>${D.tag && !S.org ? HB.styleName(D.rec) : HB.palOf(D.rec.pal).name}</span>` : ''}<button data-cedit="${i}" aria-label="${esc(D.name)} 직접 고치기">고치기</button></div></div>`;
   if (more) g.insertAdjacentHTML('beforeend', add.map((D, i) => card(D, list.length - add.length + i)).join('')); else g.innerHTML = list.map(card).join('');
@@ -47,7 +51,7 @@ const recommend = more => {
 };
 
 /* 끝까지 내리면 이어서 더 보여 준다. 너무 길어지면 단추로 넘긴다 */
-let mt = 0; new IntersectionObserver(E => { if (!E[0].isIntersecting || $('#v-make').hidden || !list.length || list.length >= 180) return; clearTimeout(mt); mt = setTimeout(() => recommend(true), 60); }, { rootMargin: '600px 0px' }).observe($('#moreEnd'));
+let mt = 0; new IntersectionObserver(E => { if (!E[0].isIntersecting || $('#v-make').hidden || !list.length || dry > 2 || list.length >= (wide() ? 360 : 240)) return; clearTimeout(mt); mt = setTimeout(() => recommend(true), 60); }, { rootMargin: '600px 0px' }).observe($('#moreEnd'));
 
 /* ---------- 배경 그림 ---------- */
 const scbar = (D, cur) => HB.scenes(D).map(([k, n]) => k === 'mine' && !HB.mine ? `<label class="chip file">${n}<input type="file" accept="image/*" data-minepic aria-label="내 사진을 배경으로 쓰기"></label>` : `<button type="button" class="chip" data-scene="${k}" aria-pressed="${k === cur}">${n}</button>`).join('') + (cur === 'mine' ? `<label class="chip rng">크기<input type="range" min="10" max="120" value="${Math.round(HB.mine.s * 100)}" data-mines aria-label="시안 크기"></label><label class="chip file">다른 사진<input type="file" accept="image/*" data-minepic aria-label="다른 사진 고르기"></label>` : '');
@@ -263,7 +267,8 @@ const proofSend = async d => { const job = S.job && !R ? S.job : R.id, p = ask('
 document.addEventListener('click', async e => { const bg = e.target.closest('[data-boxgo]'); if (bg) box = bg.dataset.boxgo; const pic = e.target.closest('[data-pic]'); if (pic && window.claude?.use) { e.preventDefault(); return busy(null, async () => { const u = HB.IMG[pic.dataset.pic], r = await (await fetch(u)).blob(); await saveFile('참고사진.' + (r.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg'), r); }); }
   const b = e.target.closest('button,[data-act]'); if (!b || b.closest('#editor')) return; const d = b.dataset;
   if (d.act) { const f = A[d.act]; return f && f(b); } if (d.ans) { const r = askRes; askRes = null; return r && r(d.ans); }
-  if (d.org !== undefined) { const o0 = S.ex && HB.orgText(...S.ex.split(':')).c, own = mine() && !(o0 && o0.main === S.c.main.trim()); S.org = d.org; S.pu = ''; if (S.scene !== 'mine') S.scene = ''; if (!own) { S.ex = null; Object.assign(S.c, { main: '', sub: '', info: '' }); if (o0 && S.c.name === o0.name) S.c.name = ''; if (S.c.phone === HB.TEL) S.c.phone = ''; } form(); recommend(); return save(); }
+  if (b.id === 'catAll') return catAll($('#orgAll').hidden);
+  if (d.org !== undefined) { catAll(false); const o0 = S.ex && HB.orgText(...S.ex.split(':')).c, own = mine() && !(o0 && o0.main === S.c.main.trim()); S.org = d.org; S.pu = ''; if (S.scene !== 'mine') S.scene = ''; if (!own) { S.ex = null; Object.assign(S.c, { main: '', sub: '', info: '' }); if (o0 && S.c.name === o0.name) S.c.name = ''; if (S.c.phone === HB.TEL) S.c.phone = ''; } form(); recommend(); return save(); }
   if (d.ex) { const [o, i] = d.ex.split(':'), t = HB.orgText(o, +i).c, was = S.ex ? HB.orgText(...S.ex.split(':')).c.name : ''; S.ex = d.ex; S.pu = ''; S.c = { ...t, phone: S.c.phone && S.c.phone !== HB.TEL ? S.c.phone : t.phone, name: S.c.name && S.c.name !== was ? S.c.name : t.name }; form(); recommend(); return save(); }
   if (d.scene) { S.scene = d.scene; save(); if (dlg.open && dlg._scene && $('#shw')) return dlg._scene(); return rescene(); } if (d.step) return step(+d.step); if (d.wq) return wishGo(d.wq); if (d.wx) { P.wish.splice(+d.wx, 1); return wishOut(); } if (d.ppic) { if (d.ppic === 'mine') return; const l = HB.LAYS[P.rec.lay], a = P.w / P.h; return rebuild({ photo: null, pics: [d.ppic, ...(P.rec.pics || []).filter(k => k !== d.ppic)].slice(0, 3), ...(l.pic ? {} : { lay: HB.photoLay(a) }) }); }
   if (d.part) { const a = P.w / P.h, t = HB.ARTS[d.part], keep = HB.LAYS[P.rec.lay].z && t.p.split(' ').includes(P.rec.pal), pal = keep ? P.rec.pal : t.p.split(' ')[0]; return rebuild({ art: d.part, pal, lay: HB.artLay(d.part, a), ...(keep ? {} : { f: HB.artFonts[HB.palOf(pal).mood][0] }) }); }

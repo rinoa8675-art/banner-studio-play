@@ -89,6 +89,7 @@ const PLUS = {
 };
 for (const o of HB.ORGS) o.list.push(...(PLUS[o.id] || []));
 const day = (add, sat) => { const d = new Date(); d.setDate(d.getDate() + add); while (sat && d.getDay() !== 6) d.setDate(d.getDate() + 1); return `${d.getMonth() + 1}월 ${d.getDate()}일(${'일월화수목금토'[d.getDay()]})`; };
+HB.BASE = {}; HB.baseOf = id => HB.BASE[id] || id; HB.forOrg = (tab, id) => tab[id] || tab[HB.baseOf(id)] || ''; /* o 목록에 이 구분이 있나: 2 꼭 맞음, 1 큰 구분만 맞음 */ HB.inOrg = (o, id) => { const L = (o || '').split(' '); return L.includes(id) ? 2 : L.includes(HB.baseOf(id)) ? 1 : 0; };
 HB.orgOf = id => HB.ORGS.find(o => o.id === id) || HB.ORGS[0];
 HB.orgText = (id, i = 0) => { const o = HB.orgOf(id), t = o.list[i] || o.list[0], pub = ['dong', 'city'].includes(id); return { c: { main: t[0], sub: t[1], info: t[2].replace(/\{토\}/g, day(7, 1)).replace(/\{\+(\d+)\}/g, (_, n) => day(+n)), phone: ['congrats', 'greet', 'family', 'welcome', 'public'].includes(t[3]) ? '' : HB.TEL, name: pub ? (id === 'dong' ? '행정복지센터' : '시청') : '' }, purpose: t[3], clip: t[4] }; };
 /* 문구 단추 목록. 구분을 안 골랐으면 구분마다 하나씩 */

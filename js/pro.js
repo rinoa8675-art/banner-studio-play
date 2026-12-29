@@ -91,7 +91,7 @@ const vtxt = (X, y0, y1) => {
 };
 const veil = (c, st) => st.map(([p, o]) => [p, c, o]);
 const tb = (X, r) => ({ x: pad(X).x, y: pad(X).y, w: X.W * r - pad(X).x, h: X.H - 2 * pad(X).y });
-const bigCount = q => /(\d[\d,.]*\s?(?:%|원|만원|배|주년))|1\+1/.exec(q || '');
+const bigCount = q => /(\d[\d,.]*\s?(?:%|원|만원|배|주년)(?!\s?(?:부터|이상|까지|대)))|1\+1/.exec(q || '');
 
 /* ---------- 가로형 ---------- */
 Object.assign(L, {
