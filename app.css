@@ -46,7 +46,8 @@ label,.lab{display:block;font-weight:600;font-size:15px;margin:12px 0 5px}fields
 .form>.btn{margin-top:20px}#sizeHint{margin-top:7px}
 .rhead{display:flex;align-items:center;justify-content:space-between;gap:12px}.results .hint{margin:6px 0 14px}
 .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--cw,400px)),1fr));margin-bottom:18px}
-.card{min-width:0}.card .art{display:block;width:100%;padding:0;border:0;background:none;box-shadow:0 0 0 1px #10192b26,0 3px 0 #10192b1f;transition:transform .15s}.card:hover .art{transform:translateY(-3px)}.card svg{display:block;width:100%;height:auto}
+.kinds{margin-top:10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.kinds .chip{white-space:nowrap}#moreEnd{display:block;height:1px}
+.card{min-width:0;content-visibility:auto;contain-intrinsic-size:auto 120px}.card .art{display:block;width:100%;padding:0;border:0;background:none;box-shadow:0 0 0 1px #10192b26,0 3px 0 #10192b1f;transition:transform .15s}.card:hover .art{transform:translateY(-3px)}.card svg{display:block;width:100%;height:auto}
 .card .cap{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);padding:3px 1px 0}.card .cap b{color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card .cap span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card .cap button{margin-left:auto;flex:none;min-height:40px;border:0;background:none;color:var(--blue);font-weight:600;padding:0 4px}.thin .cap b{display:none}.thin .cap button{margin:0 auto}
 .loading{padding:40px 0;color:var(--mut);text-align:center;grid-column:1/-1}
 
