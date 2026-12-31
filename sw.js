@@ -14,8 +14,9 @@ self.addEventListener('fetch', e => {
 importScripts('js/shop.js');
 const wins = () => clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => l.filter(c => new URL(c.url).pathname.startsWith(ROOT)));
 self.addEventListener('push', e => e.waitUntil((async () => {
-  let l = null; try { const r = await fetch(ROOT + 'api/news', { credentials: 'same-origin' }); if (r.ok) l = (await r.json()).last; } catch {}
+  const shop = !!await caches.match('/hb-shop').catch(() => 0); let l = null, test = false; // 작업실 알림을 켠 기기인지는 app.js 의 pushSync 가 적어 둔다
+  try { const r = await fetch(ROOT + (shop ? 'api/admin/news' : 'api/news'), { credentials: 'same-origin' }); if (r.ok) ({ last: l, test } = await r.json()); } catch {}
   for (const c of await wins()) c.postMessage({ news: 1 });
-  await self.registration.showNotification(SHOP.name, { body: l ? l.text : '보내신 요청에 새 소식이 있습니다', icon: ROOT + 'icons/icon-192.png', tag: l ? 'req-' + l.id : 'news', renotify: true, data: l ? 'req-' + l.id : 'box' });
+  await self.registration.showNotification(SHOP.name, { body: test ? '알림이 켜졌습니다. 새 주문이 오면 이렇게 알려 드립니다' : l ? l.text : shop ? '작업실에 새 소식이 있습니다' : '보내신 요청에 새 소식이 있습니다', icon: ROOT + 'icons/icon-192.png', tag: l ? 'req-' + l.id : 'news', renotify: true, data: l ? (shop ? 'job-' : 'req-') + l.id : shop ? 'studio' : 'box' });
 })()));
 self.addEventListener('notificationclick', e => { e.notification.close(); const go = e.notification.data || 'box'; e.waitUntil(wins().then(async l => { if (!l.length) return clients.openWindow(ROOT + '#' + go); await l[0].focus().catch(() => 0); l[0].postMessage({ go }); })); });

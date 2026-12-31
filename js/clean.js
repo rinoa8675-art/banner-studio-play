@@ -37,5 +37,7 @@ const stored = r => !r || !K(r.id) ? null : { ...request(r), id: r.id, no: Math.
 const news = (r, l) => { if (!r || !l || l.by !== 's') return null; const m = { proof: '시안이 도착했습니다. 확인해 주세요', msg: '가게에서 답장이 왔습니다' }[l.k] || l.k === 'st' && { proof: '시안을 확인해 주세요', done: '출력이 끝났습니다', cancel: '요청이 취소되었습니다' }[l.st]; return m ? { id: r.id, t: l.t, text: `${r.no}번 ${m}` } : null; };
 /* 비밀번호 복구 코드. 헷갈리는 글자(0·O, 1·I·L, U)는 쓰지 않는다 */
 const AB = '23456789ABCDEFGHJKMNPQRSTVWXYZ', newCode = () => { let s = ''; while (s.length < 12) for (const b of crypto.getRandomValues(new Uint8Array(24))) if (b < 240 && s.length < 12) s += AB[b % 30]; return s.replace(/(.{4})(.{4})/, '$1-$2-'); }, normCode = v => Sx(v, 40).toUpperCase().replace(/[^0-9A-Z]/g, '');
-globalThis.HBClean = { notes, design, request, stored, news, newCode, normCode, ST, K, Sx };
+/* 가게가 받을 새 소식: 손님이 마지막으로 한 일 */
+const bossNews = (r, l) => { if (!r || !l || l.by !== 'c') return null; const m = { new: '새 주문', fix: '수정 요청', ok: '인쇄 승인', msg: '손님 말', cancel: '주문 취소' }[l.k]; return m ? { id: r.id, t: l.t, text: `${m}: ${r.no}번 ${Sx(r.name, 40)}${['fix', 'msg'].includes(l.k) && l.x ? `\n${Sx(l.x, 80)}` : ''}` } : null; };
+globalThis.HBClean = { bossNews, notes, design, request, stored, news, newCode, normCode, ST, K, Sx };
 })();

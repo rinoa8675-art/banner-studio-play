@@ -148,3 +148,6 @@ label,.lab{display:block;font-weight:600;font-size:15px;margin:12px 0 5px}fields
 /* 알림 글이 ‘바탕화면에 추가’ 띠와 겹치지 않게 위로 올리고, 로그인·가입 때는 단추를 가리지 않게 띠를 감춘다 */
 body:has(#v-auth:not([hidden])) .addbar{display:none}
 body:has(#v-auth[hidden]):has(.addbar) #toast{bottom:calc(92px + var(--tab))}
+
+/* 휴대폰에서는 아래 메뉴에 작업실이 있으므로 위쪽 단추는 뺀다 */
+@media(max-width:860px){.auth .in:has(+.me){display:none}}

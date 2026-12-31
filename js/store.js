@@ -1,6 +1,6 @@
 /* 저장소. 화면 코드는 HB.store 만 쓰고, 실제 저장 위치는 세 가지 중 하나로 자동 선택된다.
    api  : 실운영 서버(/api)   db : Claude 미리보기 링크의 공유 저장소   local : 이 브라우저
-   github.io 에서 열면 시험 모드(HB.trial): 회원가입과 서버 없이 바로 쓰고, 저장은 그 기기 안에만 남는다 */
+   github.io 에서 열면 시험 모드(HB.trial): 가입하지 않아도 '체험' 손님으로 바로 쓰고, 가입·로그인·비밀번호 찾기도 해 볼 수 있다. 저장은 그 기기 안에만 남는다 */
 'use strict';
 (() => {
 const now = () => Date.now(), uid = HB.newId, clone = x => JSON.parse(JSON.stringify(x));
@@ -14,9 +14,10 @@ const SHOP0 = { name: '', addr: '', tel: '', hours: '', kakao: '', site: '', ble
 const STATUS = { new: '접수', work: '시안 작업 중', proof: '시안 확인 요청', fix: '수정 요청', ok: '인쇄 승인', done: '출력 완료', cancel: '취소' };
 
 /* ---------- 문서 저장소 공통(db/local) ---------- */
+const GUEST = { id: 'guest', nick: '체험' };
 const docStore = be => {
   let me = ls.get('me', null), admin = ls.get('admin', false);
-  const need = () => { if (!me) throw new Err('로그인이 필요합니다'); return me; };
+  const need = () => { if (!me) throw new Err('로그인이 필요합니다'); return me; }, out = () => { if (HB.trial) { me = { ...GUEST }; ls.set('me', me); } else { me = null; ls.del('me'); } };
   const nid = async n => 'u' + (await sha('nick|' + n.toLowerCase())).slice(0, 24);
   const push = async (id, ev, patch = {}) => { const r = await be.get('requests', id); if (!r) throw new Err('요청을 찾을 수 없습니다'); const q = clone(r); q.log = [...(q.log || []), { t: now(), ...ev }].slice(-120); Object.assign(q, patch, { at: now() }); await be.put('requests', id, q); return q; };
   return {
@@ -27,9 +28,9 @@ const docStore = be => {
     async newCode(pw) { need(); const m = await be.get('members', me.id); if (!m || m.h !== await sha(m.salt + await stretch(m.nick, pw))) throw new Err('비밀번호가 맞지 않습니다'); const code = HBClean.newCode(); await be.put('members', me.id, { ...clone(m), rh: await sha(m.salt + HBClean.normCode(code)) }); return { code }; },
     async news() { need(); const L = (await be.list('requests', 'uid', me.id)).sort((a, b) => b.at - a.at); let last = null; for (const r of L) if (last = HBClean.news(r, (r.log || []).at(-1))) break; return { n: L.filter(r => r.st === 'proof').length, last }; },
     async login(nick, pw) { const id = await nid(nick), m = await be.get('members', id); if (!m || m.h !== await sha(m.salt + await stretch(m.nick, pw))) throw new Err('별명 또는 비밀번호가 맞지 않습니다'); me = { id, nick: m.nick }; ls.set('me', me); return me; },
-    async logout() { me = null; ls.del('me'); },
+    async logout() { out(); },
     async changePw(a, b) { need(); const m = await be.get('members', me.id); if (!m || m.h !== await sha(m.salt + await stretch(m.nick, a))) throw new Err('지금 비밀번호가 맞지 않습니다'); await be.put('members', me.id, { ...clone(m), h: await sha(m.salt + await stretch(m.nick, b)) }); },
-    async leave(a) { need(); const m = await be.get('members', me.id); if (!m || m.h !== await sha(m.salt + await stretch(m.nick, a))) throw new Err('비밀번호가 맞지 않습니다'); for (const d of await be.list('designs', 'uid', me.id)) await be.del('designs', d.id); for (const r of await be.list('requests', 'uid', me.id)) await be.put('requests', r.id, { ...clone(r), nick: '탈퇴한 손님', contact: '', uid: 'gone' }); await be.del('members', me.id); me = null; ls.del('me'); },
+    async leave(a) { need(); const m = await be.get('members', me.id); if (!m || m.h !== await sha(m.salt + await stretch(m.nick, a))) throw new Err('비밀번호가 맞지 않습니다'); for (const d of await be.list('designs', 'uid', me.id)) await be.del('designs', d.id); for (const r of await be.list('requests', 'uid', me.id)) await be.put('requests', r.id, { ...clone(r), nick: '탈퇴한 손님', contact: '', uid: 'gone' }); await be.del('members', me.id); out(); },
     async adminLogin() { admin = true; ls.set('admin', true); return true; }, async adminLogout() { admin = false; ls.set('admin', false); },
     async designs() { need(); return (await be.list('designs', 'uid', me.id)).sort((a, b) => b.at - a.at); },
     async saveDesign(D) { need(); const old = await be.get('designs', D.id); await be.put('designs', D.id, { id: D.id, uid: me.id, name: D.name, at: now(), made: old?.made || now(), d: clone(D) }); },
@@ -63,11 +64,11 @@ const dbBE = (db, assets) => ({ kind: 'db', async get(c, id) { try { const s = a
 /* ---------- 실운영 서버 ---------- */
 const apiStore = cfg => {
   let me = cfg.me, admin = cfg.admin; const call = async (m, p, b) => { let r; try { r = await fetch('/api/' + p, { method: m, headers: { 'content-type': 'application/json', 'x-hb': '1' }, body: b ? JSON.stringify(b) : undefined, credentials: 'same-origin' }); } catch { throw new Err('인터넷 연결을 확인해 주세요'); } const j = await r.json().catch(() => ({})); if (!r.ok) { if (r.status === 401) { me = null; } throw new Err(j.error || '잠시 뒤 다시 해 주세요'); } return j; };
-  return { kind: 'api', STATUS, me: () => me, isAdmin: () => admin,
+  return { kind: 'api', STATUS, me: () => me, isAdmin: () => admin, shut: !!cfg.shut, async demoReset() { await call('POST', 'admin/demo'); },
     async signup(n, p) { const j = await call('POST', 'signup', { nick: n, key: await stretch(n, p) }); me = j.me; return { code: j.code }; }, async recover(n, code, p) { const j = await call('POST', 'recover', { nick: n, code, next: await stretch(n, p) }); me = j.me; return { code: j.code }; }, async newCode(p) { return call('POST', 'me/code', { key: await stretch(me.nick, p) }); },
-    async news() { return call('GET', 'news'); }, async pushKey() { return (await call('GET', 'push')).key; }, async pushOn(url) { await call('POST', 'push', { url }); }, async pushOff(url) { await call('POST', 'push/off', { url }); },
-    async login(n, p) { return me = (await call('POST', 'login', { nick: n, key: await stretch(n, p) })).me; }, async logout() { await call('POST', 'logout'); me = null; admin = false; },
-    async adminLogin(p) { await call('POST', 'admin/login', { pw: p }); return admin = true; }, async adminLogout() { await call('POST', 'admin/logout'); admin = false; },
+    async news() { return call('GET', 'news'); }, async pushKey() { return (await call('GET', 'push')).key; }, async pushOn(url) { await call('POST', 'push', { url }); }, async pushOff(url) { await call('POST', 'push/off', { url }); }, async shopPush(url, k = '') { await call('POST', 'admin/push' + (k && '/' + k), { url }); },
+    async login(n, p) { me = (await call('POST', 'login', { nick: n, key: await stretch(n, p) })).me; if (me.demo) admin = me.boss; return me; }, async logout() { await call('POST', 'logout'); me = null; admin = false; },
+    async adminLogin(p) { await call('POST', 'admin/login', { pw: p }); return admin = true; }, async adminLogout() { if (me && me.boss) return this.logout(); await call('POST', 'admin/logout'); admin = false; },
     async designs() { return (await call('GET', 'designs')).list; }, async saveDesign(D) { await call('PUT', 'designs/' + D.id, { name: D.name, d: D }); }, async delDesign(id) { await call('DELETE', 'designs/' + id); },
     async requests() { return (await call('GET', 'requests')).list; }, async request(id) { return (await call('GET', 'requests/' + id)).r; }, async createRequest(q) { return (await call('POST', 'requests', q)).r; }, async act(id, a, x = '', n = null) { return (await call('POST', `requests/${id}/act`, { a, x, n })).r; }, async changePw(a, b) { await call('POST', 'me/password', { key: await stretch(me.nick, a), next: await stretch(me.nick, b) }); }, async leave(a) { await call('POST', 'me/leave', { key: await stretch(me.nick, a) }); me = null; },
     async allRequests() { return (await call('GET', 'admin/requests')).list; }, async poll() { return call('GET', 'admin/poll'); }, async shopAct(id, st, x = '', proof = null) { return (await call('POST', `admin/requests/${id}`, { st, x, proof })).r; }, async delRequest(id) { await call('DELETE', 'admin/requests/' + id); }, async resetPw(nick, pw) { await call('POST', 'admin/reset', { nick, key: await stretch(nick, pw) }); },
@@ -78,7 +79,7 @@ const safe = s => { const { design, stored } = HBClean, one = f => async (...a) 
 HB.ls = ls; HB.Err = Err; HB.STATUS = STATUS;
 HB.trial = /\.github\.io$/.test(location.hostname) || /[?&]trial\b/.test(location.search);
 HB.storeReady = (async () => {
-  if (HB.trial) { ls.set('me', { id: 'guest', nick: '체험' }); return HB.store = safe(docStore(await idbBE().catch(localBE))); }
+  if (HB.trial) { const be = await idbBE().catch(localBE), m = ls.get('me', null); if (!m || !await be.get('members', m.id).catch(() => null)) ls.set('me', GUEST); return HB.store = safe(docStore(be)); }
   if (window.claude?.use) { const t = new Promise(r => setTimeout(() => r(null), 9000)), db = await Promise.race([claude.use('db').catch(() => null), t]); if (db) { const as = await Promise.race([claude.use('assets').catch(() => null), new Promise(r => setTimeout(() => r(null), 3000))]); return HB.store = safe(docStore(dbBE(db, as))); } return HB.store = safe(docStore(localBE())); }
   try { const r = await fetch('/api/hello', { headers: { 'x-hb': '1' } }); if (r.ok && /json/.test(r.headers.get('content-type') || '')) return HB.store = safe(apiStore(await r.json())); } catch {}
   return HB.store = safe(docStore(localBE()));
