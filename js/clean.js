@@ -33,5 +33,9 @@ const ST = ['new', 'work', 'proof', 'fix', 'ok', 'done', 'cancel'];
 const request = q => ({ name: Sx(q.name, 60) || '요청', pid: K(q.pid, 'banner'), w: N(q.w, 5000, 10, 1e5), h: N(q.h, 900, 10, 1e5), qty: Math.round(N(q.qty, 1, 1, 999)), date: /^\d{4}-\d{2}-\d{2}$/.test(q.date) ? q.date : '', fin: K(q.fin, 'cut'), recv: K(q.recv, 'pickup'), memo: Sx(q.memo, 1000), text: Sx(q.text, 2000), files: (Array.isArray(q.files) ? q.files : []).slice(0, 6).map(x => K(x)).filter(Boolean), contact: Sx(q.contact, 80), d: q.d ? design(q.d) : null });
 /* 저장소에서 읽은 요청 전체(기록·시안 포함) */
 const stored = r => !r || !K(r.id) ? null : { ...request(r), id: r.id, no: Math.round(N(r.no, 0, 0, 1e9)), uid: K(r.uid), nick: Sx(r.nick, 20), st: ST.includes(r.st) ? r.st : 'new', made: N(r.made, 0, 0, 9e15), at: N(r.at, 0, 0, 9e15), proofs: (Array.isArray(r.proofs) ? r.proofs : []).slice(-8).map(p => ({ v: Math.round(N(p.v, 1, 1, 999)), t: N(p.t, 0, 0, 9e15), x: Sx(p.x, 1000), d: design(p.d) })).filter(p => p.d), log: (Array.isArray(r.log) ? r.log : []).slice(-200).map(l => ({ t: N(l.t, 0, 0, 9e15), by: l.by === 's' ? 's' : 'c', k: K(l.k), st: ST.includes(l.st) ? l.st : undefined, x: Sx(l.x, 1000), n: l.n ? notes(l.n) : undefined, pv: l.pv ? Math.round(N(l.pv, 1, 1, 999)) : undefined })) };
-globalThis.HBClean = { notes, design, request, stored, ST, K, Sx };
+/* 가게가 마지막으로 한 일 가운데 손님에게 알릴 것만 문구로 바꾼다. 손님이 답했으면 새 소식이 아니다 */
+const news = (r, l) => { if (!r || !l || l.by !== 's') return null; const m = { proof: '시안이 도착했습니다. 확인해 주세요', msg: '가게에서 답장이 왔습니다' }[l.k] || l.k === 'st' && { proof: '시안을 확인해 주세요', done: '출력이 끝났습니다', cancel: '요청이 취소되었습니다' }[l.st]; return m ? { id: r.id, t: l.t, text: `${r.no}번 ${m}` } : null; };
+/* 비밀번호 복구 코드. 헷갈리는 글자(0·O, 1·I·L, U)는 쓰지 않는다 */
+const AB = '23456789ABCDEFGHJKMNPQRSTVWXYZ', newCode = () => { let s = ''; while (s.length < 12) for (const b of crypto.getRandomValues(new Uint8Array(24))) if (b < 240 && s.length < 12) s += AB[b % 30]; return s.replace(/(.{4})(.{4})/, '$1-$2-'); }, normCode = v => Sx(v, 40).toUpperCase().replace(/[^0-9A-Z]/g, '');
+globalThis.HBClean = { notes, design, request, stored, news, newCode, normCode, ST, K, Sx };
 })();

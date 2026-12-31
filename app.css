@@ -141,3 +141,10 @@ label,.lab{display:block;font-weight:600;font-size:15px;margin:12px 0 5px}fields
 
 /* 시험용 주소 안내 */
 .trial{margin:0;padding:9px 16px;background:#fff3d1;color:#4a3200;font-size:15px;line-height:1.45;text-align:center;border-bottom:1px solid #f0d58a}.trial b{display:inline-block;margin-right:6px;padding:1px 8px;border-radius:6px;background:#4a3200;color:#fff;font-size:13px}.trial a{color:inherit;font-weight:700;white-space:nowrap}
+
+/* 비밀번호 복구 코드 */
+.rcode{margin:14px 0 12px;padding:16px 10px;border-radius:12px;background:var(--sky2);font-size:clamp(24px,7.4vw,30px);font-weight:700;letter-spacing:.04em;text-align:center;font-variant-numeric:tabular-nums;user-select:all;white-space:nowrap}
+.swap+.swap{margin-top:0}
+/* 알림 글이 ‘바탕화면에 추가’ 띠와 겹치지 않게 위로 올리고, 로그인·가입 때는 단추를 가리지 않게 띠를 감춘다 */
+body:has(#v-auth:not([hidden])) .addbar{display:none}
+body:has(#v-auth[hidden]):has(.addbar) #toast{bottom:calc(92px + var(--tab))}

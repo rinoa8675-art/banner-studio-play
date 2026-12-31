@@ -9,3 +9,13 @@ self.addEventListener('fetch', e => {
   const keep = r => { if (r.ok) { const c = r.clone(); caches.open(V).then(x => x.put(e.request, c)); } return r; };
   e.respondWith(/^(fonts|photos|props|scenes)\//.test(path) ? caches.match(e.request).then(r => r || fetch(e.request).then(keep)) : fetch(e.request).then(keep).catch(() => caches.match(e.request).then(r => r || caches.match(ROOT))));
 });
+
+/* 시안 도착 알림: 서버에서는 신호만 오고, 문구는 로그인된 이 기기가 직접 물어본다. 열려 있는 화면은 바로 새로 고치게 알린다 */
+importScripts('js/shop.js');
+const wins = () => clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => l.filter(c => new URL(c.url).pathname.startsWith(ROOT)));
+self.addEventListener('push', e => e.waitUntil((async () => {
+  let l = null; try { const r = await fetch(ROOT + 'api/news', { credentials: 'same-origin' }); if (r.ok) l = (await r.json()).last; } catch {}
+  for (const c of await wins()) c.postMessage({ news: 1 });
+  await self.registration.showNotification(SHOP.name, { body: l ? l.text : '보내신 요청에 새 소식이 있습니다', icon: ROOT + 'icons/icon-192.png', tag: l ? 'req-' + l.id : 'news', renotify: true, data: l ? 'req-' + l.id : 'box' });
+})()));
+self.addEventListener('notificationclick', e => { e.notification.close(); const go = e.notification.data || 'box'; e.waitUntil(wins().then(async l => { if (!l.length) return clients.openWindow(ROOT + '#' + go); await l[0].focus().catch(() => 0); l[0].postMessage({ go }); })); });
